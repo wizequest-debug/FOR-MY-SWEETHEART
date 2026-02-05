@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Our Anniversary 💖</title>
+
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: 'Press Start 2P', cursive;
+  background: #ffe6f0;
+  color: #4a2c3a;
+  overflow: hidden;
+  cursor: none;
+}
+
+h1 { font-size: 36px; margin-bottom: 10px; text-shadow: 2px 2px #fff; }
+p { font-size: 18px; max-width: 700px; padding: 12px 20px; border-radius: 8px; background: rgba(255,255,255,0.85); margin-bottom: 12px; }
+
+.screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+  padding: 20px;
+}
+.screen.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+button {
+  padding: 10px 28px;
+  font-size: 16px;
+  border-radius: 12px;
+  border: none;
+  background: #ff77aa;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 2px 2px #fff;
+}
+button:hover { transform: scale(1.1); }
+
+.big-img { width: 280px; cursor: pointer; }
+
+.character {
+  width: 200px;
+  position: absolute;
+  bottom: 10%;
+  transition: all 0.6s ease;
+}
+#me { left: 10%; }
+#her { right: 10%; bottom: -40%; }
+
+#flower { width: 200px; transform: scale(0); transition: transform 0.8s ease; }
+#flower.show { transform: scale(1); }
+
+#hugImage {
+  width: 300px;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 1s ease, transform 1s ease;
+}
+#hugImage.show { opacity: 1; transform: scale(1); }
+
+.final-photo {
+  width: 260px;
+  margin-top: 20px;
+  opacity: 0;
+  transform: scale(0.9);
+  transition: opacity 1s ease, transform 1s ease;
+}
+.final-photo.show { opacity: 1; transform: scale(1); }
+
+#customCursor {
+  position: fixed;
+  width: 50px;
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* FLOATING HEARTS */
+.pixel-heart {
+  position: absolute;
+  bottom: -20px;
+  width: 16px;
+  height: 16px;
+  background: red;
+  clip-path: polygon(50% 0%,61% 12%,75% 12%,88% 25%,88% 38%,75% 50%,50% 70%,25% 50%,12% 38%,12% 25%,25% 12%,39% 12%);
+  animation: floatUp linear forwards;
+}
+@keyframes floatUp {
+  0% { transform: translateY(0); opacity:1; }
+  100% { transform: translateY(-120vh); opacity:0; }
+}
+
+/* HAPPINESS BAR */
+#happinessContainer {
+  width: 80%;
+  background: rgba(255,255,255,0.5);
+  border-radius: 12px;
+  margin-bottom: 16px;
+  height: 20px;
+}
+#happinessBar {
+  width: 0%;
+  height: 100%;
+  background: #ff77aa;
+  border-radius: 12px;
+  transition: width 0.5s ease;
+}
+</style>
+</head>
+
+<body>
+
+<img src="0.png" id="customCursor">
+
+<!-- SCREEN 1 -->
+<div id="screen1" class="screen visible">
+  <h1>Hi honey 🩷</h1>
+  <p>Can you enter the world I created for us?                 [ click the world sweetie ]</p>
+  <img src="1.png" id="startBtn" class="big-img">
+</div>
+
+<!-- SCREEN 2 -->
+<div id="screen2" class="screen">
+  <img src="2.png" id="me" class="character">
+  <img src="5.png" id="her" class="character">
+  <p id="parkText">where are you sweetheart?</p>
+  <button id="toQuiz" style="display:none;">Next</button>
+</div>
+
+<!-- SCREEN 3 -->
+<div id="screen3" class="screen">
+  <div id="happinessContainer"><div id="happinessBar"></div></div>
+  <div id="questionBox"></div>
+</div>
+
+<!-- SCREEN 4 -->
+<div id="screen4" class="screen">
+  <img src="4.png" id="flower">
+  <p>I got you a flower…<br>Do you want to trade it for a hug?</p>
+  <button id="hugBtn">Hug 🤗</button>
+</div>
+
+<!-- SCREEN 5 -->
+<div id="screen5" class="screen">
+  <img src="hug-image.png" id="hugImage">
+  <p>Come here… 💞</p>
+  <button id="finalBtn">Do you want the flower back ?</button>
+</div>
+
+<!-- SCREEN 6 -->
+<div id="screen6" class="screen">
+  <div id="finalText"></div>
+  <img src="final-photo.jpg" id="finalPhoto" class="final-photo">
+</div>
+
+<!-- AUDIO -->
+<audio id="bgMusic" src="111.mp3" loop></audio>
+<audio id="clickSound" src="112.mp3"></audio>
+<audio id="hugSound" src="hug-sound.mp3"></audio>
+
+<script>
+const show = el => el.classList.add("visible");
+const hide = el => el.classList.remove("visible");
+
+const bgMusic = document.getElementById("bgMusic");
+const clickSound = document.getElementById("clickSound");
+const hugSound = document.getElementById("hugSound");
+
+document.addEventListener("mousemove", e=>{
+  const c=document.getElementById("customCursor");
+  c.style.left=e.clientX+"px";
+  c.style.top=e.clientY+"px";
+});
+
+/* HEARTS */
+function spawnHearts(){
+  const h=document.createElement("div");
+  h.className="pixel-heart";
+  h.style.left=Math.random()*innerWidth+"px";
+  h.style.animationDuration=(Math.random()*2+3)+"s";
+  document.body.appendChild(h);
+  setTimeout(()=>h.remove(),5000);
+}
+setInterval(spawnHearts,150);
+
+/* INTRO SEQUENCE */
+async function introSequence(){
+  const me=document.getElementById("me");
+  const her=document.getElementById("her");
+
+  // 2 <-> 6 (4 loops)
+  for(let i=0;i<4;i++){
+    me.src = i%2===0 ? "6.png" : "2.png";
+    await wait(300);
+  }
+  me.src="2.png";
+
+  // her floats in
+  her.style.bottom="10%";
+  await wait(600);
+
+  // 5 <-> 7 (4 loops)
+  for(let i=0;i<4;i++){
+    her.src = i%2===0 ? "7.png" : "5.png";
+    await wait(300);
+  }
+  her.src="5.png";
+
+  // 3 <-> 8 (4 loops)
+  for(let i=0;i<4;i++){
+    me.src = i%2===0 ? "3.png" : "8.png";
+    await wait(300);
+  }
+  me.src="3.png";
+
+  document.getElementById("parkText").innerText="There you are 💖";
+  document.getElementById("toQuiz").style.display="inline-block";
+}
+
+function wait(ms){ return new Promise(r=>setTimeout(r,ms)); }
+
+/* START */
+document.getElementById("startBtn").onclick=async ()=>{
+  bgMusic.play();
+  clickSound.play();
+  hide(screen1);
+  await wait(400);
+  show(screen2);
+  introSequence();
+};
+
+/* QUIZ */
+document.getElementById("toQuiz").onclick=()=>{
+  clickSound.play();
+  hide(screen2);
+  setTimeout(()=>show(screen3),400);
+
+  const questions=[
+    "Do you love me? 💖",
+    "Do you want to go on a date with me? 🍰",
+    "Can I be your always? 👩‍❤️‍💋‍👨"
+  ];
+  let i=0;
+  const bar=document.getElementById("happinessBar");
+  const box=document.getElementById("questionBox");
+
+  function next(){
+    if(i>=questions.length){
+      hide(screen3);
+      setTimeout(()=>{
+        show(screen4);
+        flower.classList.add("show");
+      },400);
+      return;
+    }
+    box.innerHTML=`<p>${questions[i]}</p><button id="yesBtn">YES 💖</button>`;
+    document.getElementById("yesBtn").onclick=()=>{
+      clickSound.play();
+      i++;
+      bar.style.width=(i/questions.length*100)+"%";
+      next();
+    };
+  }
+  next();
+};
+
+/* HUG */
+hugBtn.onclick=()=>{
+  hugSound.play();
+  hide(screen4);
+  setTimeout(()=>{
+    show(screen5);
+    hugImage.classList.add("show");
+  },400);
+};
+
+/* FINAL */
+finalBtn.onclick=()=>{
+  hide(screen5);
+  setTimeout(()=>{
+    show(screen6);
+    const text=`You are my happiness 🌸
+ My Everything 🌎🌠
+ 
+My  Sweet angel 💖
+
+Happy Anniversary! 🎉`;
+    let i=0;
+    const el=finalText;
+    const t=setInterval(()=>{
+      el.innerText+=text[i++];
+      if(i>=text.length){
+        clearInterval(t);
+        finalPhoto.classList.add("show");
+      }
+    },40);
+  },400);
+};
+</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+</body>
+</html>
